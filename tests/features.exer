@@ -1,0 +1,23 @@
+fn factorial(n: i64) -> i64 {
+    if n <= 1 {
+        return 1
+    }
+    return n * factorial(n - 1)
+}
+fn valid(x: i64, name: str) -> bool {
+    return x != 0 && name == "Exer"
+}
+fn main() {
+    a = [factorial(4), 0, -2]
+    print(a)
+    for i in 0..len(a) {
+        ok: bool = valid(a[i], "Exer")
+        if !ok || a[i] < 0 {
+            print(i)
+        }
+    }
+    for x in [] {
+        print(x)
+    }
+    print(false && 1 / 0 == 0)
+}

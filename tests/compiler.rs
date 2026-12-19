@@ -2,6 +2,8 @@ use std::process::Command;
 #[test]
 fn native() {
     for (file, expected) in [
+        ("examples/scores.exer", "Lulus\nBelajar lagi\nLulus\n230\n"),
+        ("tests/features.exer", "[24, 0, -2]\n1\n2\nfalse\n"),
         ("examples/demo.exer", "Halo, Exer!\n333333833333500000\n"),
         ("tests/program.exer", "14\n71904\n71904\n0\n7\n🌿 {ok}\n"),
     ] {
@@ -35,5 +37,57 @@ fn errors() {
 fn scope() {
     for s in ["a = 1\na = 2", "a = sum(x in 1..4, x)\nprint(x)"] {
         assert!(exer::compile(&format!("fn main() {{\n{s}\n}}")).is_err());
+    }
+}
+
+#[test]
+fn type_errors() {
+    for s in [
+        "a: bool = 1",
+        "a = [1,true]",
+        "print(1[0])",
+        "print([1][false])",
+        "print(len(2))",
+        "if 1 {\n}",
+        "for i in true {\n}",
+        "print(true + 2)",
+        "print(square(false))",
+        "print(square())",
+        "print(square(1,2))",
+        "print(sum(i in 1..2,true))",
+    ] {
+        let source = format!("fn square(x: i64) -> i64 {{\nreturn x*x\n}}\nfn main() {{\n{s}\n}}");
+        assert!(
+            exer::compile(&source).unwrap_err().starts_with("baris 5:"),
+            "{s}"
+        );
+    }
+}
+#[test]
+fn blocks() {
+    for s in [
+        "if true {\na = 3\n}\nprint(a)",
+        "for i in 1..2 {\n}\nprint(i)",
+        "} else {",
+        "if true {",
+    ] {
+        assert!(
+            exer::compile(&format!("fn main() {{\n{s}\n}}")).is_err(),
+            "{s}"
+        );
+    }
+}
+#[test]
+fn returns() {
+    for body in [
+        "return false",
+        "if true {\nreturn 1\n}",
+        "return 1\nprint(2)",
+        "for i in 1..2 {\nreturn i\n}",
+    ] {
+        assert!(exer::compile(&format!(
+            "fn test() -> i64 {{\n{body}\n}}\nfn main() {{\n}}"
+        ))
+        .is_err());
     }
 }

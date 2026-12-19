@@ -1,0 +1,19 @@
+fn status(score: i64) -> str {
+    if score >= 75 {
+        return "Lulus"
+    } else {
+        return "Belajar lagi"
+    }
+}
+
+fn total(scores: [i64]) -> i64 {
+    return parallel_sum(i in 0..len(scores), scores[i])
+}
+
+fn main() {
+    scores: [i64] = [90, 65, 75]
+    for score in scores {
+        print(status(score))
+    }
+    print(total(scores))
+}

@@ -33,3 +33,11 @@ fn reduce(start: i64, end: i64, parallel: bool, f: impl Fn(i64) -> i64 + Sync) -
     };
     i64::try_from(total).expect("hasil di luar batas i64")
 }
+
+fn at(a: &[i64], i: i64) -> i64 {
+    usize::try_from(i)
+        .ok()
+        .and_then(|j| a.get(j))
+        .copied()
+        .unwrap_or_else(|| panic!("indeks {i} di luar array dengan panjang {}", a.len()))
+}
