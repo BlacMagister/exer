@@ -1,0 +1,35 @@
+fn reduce(start: i64, end: i64, parallel: bool, f: impl Fn(i64) -> i64 + Sync) -> i64 {
+    if end <= start {
+        return 0;
+    }
+    let count = end as i128 - start as i128;
+    let workers = if parallel {
+        std::thread::available_parallelism()
+            .map_or(1, usize::from)
+            .min(64)
+    } else {
+        1
+    };
+    let workers = (workers as i128).min(count);
+    let chunk = |i: i128| {
+        let boundary = |j: i128| (start as i128 + count * j / workers) as i64;
+        (boundary(i)..boundary(i + 1))
+            .map(|x| f(x) as i128)
+            .sum::<i128>()
+    };
+    let total = if workers == 1 {
+        chunk(0)
+    } else {
+        std::thread::scope(|scope| {
+            let jobs: Vec<_> = (1..workers)
+                .map(|i| scope.spawn(move || chunk(i)))
+                .collect();
+            chunk(0)
+                + jobs
+                    .into_iter()
+                    .map(|job| job.join().unwrap())
+                    .sum::<i128>()
+        })
+    };
+    i64::try_from(total).expect("hasil di luar batas i64")
+}

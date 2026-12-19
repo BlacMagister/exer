@@ -1,0 +1,6 @@
+fn main() {
+    print("Halo, Exer!")
+    n = 1000000
+    hasil = parallel_sum(x in 1..n + 1, x * x)
+    print(hasil)
+}
