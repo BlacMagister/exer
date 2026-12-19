@@ -1,6 +1,40 @@
-# Exer 0.3.0
+# Exer 0.4.0
 
 Prototipe bahasa untuk perhitungan numerik. Compiler ditulis dalam Rust tanpa dependensi eksternal. Exer menghasilkan kode Rust yang dikompilasi rustc menjadi program native.
+## Koleksi dan memori di 0.4.0
+
+Jalankan `cargo run -- run examples/collections.exer` untuk mencoba [contoh lengkap](examples/collections.exer).
+
+```exer
+fn main() {
+    mut products = List<str>()
+    push(products, "Kopi")
+    snapshot = products
+    push(products, "Teh")
+    print(snapshot)
+    print(products)
+}
+```
+
+Baris pertama mencetak `["Kopi"]`, baris kedua mencetak `["Kopi", "Teh"]`. Saat snapshot dibuat, kedua nama berbagi data. Saat push berikutnya, Rust menyalin isi jika masih ada pemilik lain (copy-on-write). Setiap koleksi memakai Arc dan dibebaskan otomatis saat pemilik terakhir keluar dari cakupan.
+
+| Tipe | Operasi |
+| --- | --- |
+| List<T> | push(list, nilai), get(list, indeks), len(list), for |
+| HashMap<K,V> | put(map, kunci, nilai), get(map, kunci), len(map) |
+| HashSet<K> | add(set, kunci), contains(set, kunci), len(set) |
+| Shared<T> | share(nilai) membuat pointer bersama, load(pointer) menyalin nilai T |
+
+- Gunakan konstruktor kosong seperti `HashMap<str, i64>()`. Kunci map dan anggota set harus bertipe str, bool, i64 atau i128. Nilai boleh berupa koleksi lain. Nama operasi dan tipe baru dicadangkan untuk fungsi dan deklarasi tipe.
+- push, put dan add memerlukan variabel mut. put mengganti nilai untuk kunci yang sama. get mengembalikan Option dan menghasilkan None untuk indeks di luar batas atau kunci yang tidak ada. Iterasi List menggunakan snapshot sehingga perubahan di dalam loop tidak memperpanjang iterasi.
+- Compiler meminjam variabel sederhana untuk print, len, indeks dan pencarian serta memindahkan nilai saat return langsung. Pembacaan field menghindari penyalinan seluruh struct. Inferensi kepemilikan masih lokal. Argumen fungsi, elemen hasil get dan nilai kompleks masih dapat disalin. Parser juga menghindari penyalinan ekspresi kiri saat memeriksa operator.
+
+### Benchmark List
+
+Jalankan `python3 bench/run.py`. Skrip mengompilasi [Exer](bench/list.exer) dan [Rust](bench/list.rs) menggunakan rustc -O dengan pemeriksaan overflow yang sama. Masing-masing mengisi satu juta elemen dan menjumlahkannya. Setelah empat pemanasan, skrip mengukur 20 eksekusi tiap program dengan urutan bergantian. Waktu mencakup peluncuran proses dan keluaran, tanpa kompilasi.
+
+Pada satu pengukuran di lingkungan pengembangan, median Exer 5,728 ms dan Rust 4,386 ms. Keduanya menghasilkan 47999055. List dengan copy-on-write membutuhkan waktu sekitar 31% lebih lama daripada Vec pada uji ini. Angka tersebut bergantung pada mesin dan beban kerja.
+
 
 ## Fitur 0.3.0
 

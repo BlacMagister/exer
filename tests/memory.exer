@@ -1,0 +1,30 @@
+fn first(items: List<i64>) -> Option<i64> {
+    return get(items, 0)
+}
+
+fn main() {
+    mut a = List<i64>()
+    push(a, 10)
+    for n in a {
+        push(a, n + 1)
+    }
+    print(first(a))
+    print(get(a, -1))
+    print(get(a, len(a)))
+    mut m = HashMap<str, List<i64>>()
+    put(m, "a", a)
+    old = m
+    put(m, "a", List<i64>())
+    print(get(old, "a"))
+    print(get(m, "a"))
+    print(get(old, "b"))
+    mut s = HashSet<i64>()
+    add(s, 1)
+    saved = s
+    add(s, 1)
+    add(s, 2)
+    print(len(s))
+    print(contains(saved, 2))
+    ref = share("abc")
+    print(load(ref))
+}

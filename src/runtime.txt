@@ -41,3 +41,8 @@ fn at(a: &[i64], i: i64) -> i64 {
         .copied()
         .unwrap_or_else(|| panic!("indeks {i} di luar array dengan panjang {}", a.len()))
 }
+
+type Shared<T> = std::sync::Arc<T>;
+type List<T> = Shared<Vec<T>>;
+type HashMap<K,V> = Shared<std::collections::HashMap<K,V>>;
+type HashSet<T> = Shared<std::collections::HashSet<T>>;

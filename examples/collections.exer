@@ -1,0 +1,21 @@
+fn main() {
+    mut products = List<str>()
+    push(products, "Kopi")
+    snapshot = products
+    push(products, "Teh")
+    print(snapshot)
+    print(products)
+
+    mut prices = HashMap<str, i64>()
+    put(prices, "Kopi", 25000)
+    mut sold = HashSet<str>()
+    add(sold, "Kopi")
+    add(sold, "Kopi")
+    for product in products {
+        if contains(sold, product) {
+            print(match get(prices, product) { Some(price) => price, None => 0 })
+        }
+    }
+    archive: Shared<List<str>> = share(snapshot)
+    print(load(archive))
+}

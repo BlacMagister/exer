@@ -1,5 +1,7 @@
 use std::collections::HashMap;
 type Res<T> = Result<T, String>;
+mod collections;
+use collections::{builtin, inner, read};
 mod extensions;
 use extensions::{display, number};
 mod imports;
@@ -9,7 +11,6 @@ const INT: &str = "i64";
 const BOOL: &str = "bool";
 const TEXT: &str = "String";
 const ARRAY: &str = "std::sync::Arc<[i64]>";
-#[derive(Clone)]
 struct Value(Ty, String);
 impl Value {
     fn expect(self, t: &str) -> Res<String> {
@@ -109,10 +110,8 @@ impl Parser<'_> {
                 format!("E_{id}{{{}}}", values.join(",")),
             ));
         }
-        if id == "len" {
-            let a = self.expr(0, d)?.expect(ARRAY)?;
-            self.need(")")?;
-            return Ok(Value(INT.into(), format!("(({a}).len() as i64)")));
+        if matches!(id, "len" | "get" | "contains" | "share" | "load") {
+            return self.access(id, d);
         }
         if matches!(id, "sum" | "parallel_sum") {
             let index = self.name()?;
@@ -234,6 +233,12 @@ impl Parser<'_> {
             return Ok(Value(INT.into(), format!("{value}i64")));
         }
         let id = self.name()?;
+        if matches!(id.as_str(), "List" | "HashMap" | "HashSet")
+            && self.rest.trim_start().starts_with('<')
+            && !self.ctx.vars.contains_key(&id)
+        {
+            return self.empty(&id);
+        }
         if id == "match" {
             return self.match_expr(d);
         }
@@ -277,10 +282,17 @@ impl Parser<'_> {
                 .ok_or("field tidak dikenal")?
                 .1
                 .clone();
-            left = Value(ty, format!("({}).p_{key}", left.1));
+            let base = read(&left.1);
+            let suffix = if base != left.1 && !matches!(ty.as_str(), INT | BOOL | "f64" | "i128") {
+                ".clone()"
+            } else {
+                ""
+            };
+            left = Value(ty, format!("({base}).p_{key}{suffix}"));
         }
         if self.eat("[") {
-            let a = left.expect(ARRAY)?;
+            let array = left.expect(ARRAY)?;
+            let a = read(&array);
             let i = self.expr(0, d + 1)?.expect(INT)?;
             self.need("]")?;
             left = Value(INT.into(), format!("at(&{a},{i})"));
@@ -309,7 +321,10 @@ impl Parser<'_> {
             if !matches!(op, "==" | "!=" | "&&" | "||") {
                 number(input)?
             }
-            let a = left.clone().expect(input)?;
+            if left.0 != input {
+                return Err(format!("diharapkan {input}, ditemukan {}", left.0));
+            }
+            let a = &left.1;
             let b = self.expr(prec + 1, d + 1)?.expect(input)?;
             left = Value(output.into(), format!("({a} {op} {b})"));
         }
@@ -332,6 +347,7 @@ impl Parser<'_> {
             "len" | "sum" | "parallel_sum" | "true" | "false" | "print"
         ) || self.ctx.records.contains_key(&format!("E_{id}"))
             || matches!(id.as_str(), "Some" | "None" | "Ok" | "Err" | "match")
+            || builtin(&id)
             || self.ctx.functions.contains_key(&id)
         {
             return Err("nama fungsi tidak tersedia".into());
@@ -385,14 +401,20 @@ impl Parser<'_> {
                         return Err("diharapkan in".into());
                     }
                     let start = self.expr(0, 0)?;
+                    let mut element = INT.to_string();
                     let iter = if self.eat("..") {
                         let lo = start.expect(INT)?;
                         let hi = self.expr(0, 0)?.expect(INT)?;
                         format!("{lo}..{hi}")
                     } else {
-                        format!("({}).iter().copied()", start.expect(ARRAY)?)
+                        if let Some(t) = inner(&start.0, "List") {
+                            element = t.to_owned();
+                            format!("({}).iter().cloned()", start.1)
+                        } else {
+                            format!("({}).iter().copied()", start.expect(ARRAY)?)
+                        }
                     };
-                    self.bind(&var, INT)?;
+                    self.bind(&var, &element)?;
                     format!("for v_{var} in {iter} {{")
                 };
                 self.need("{")?;
@@ -403,8 +425,10 @@ impl Parser<'_> {
                 });
                 Ok(code)
             }
+            "push" | "add" | "put" if self.rest.trim_start().starts_with('(') => self.update(&id),
             "return" => {
-                let value = self.expr(0, 0)?.expect(result)?;
+                let owned = self.expr(0, 0)?.expect(result)?;
+                let value = read(&owned);
                 frames.last_mut().unwrap().returns = true;
                 Ok(format!("return {value};"))
             }
@@ -412,6 +436,7 @@ impl Parser<'_> {
                 self.need("(")?;
                 let Value(t, v) = self.expr(0, 0)?;
                 self.need(")")?;
+                let v = read(&v);
                 let fmt = if display(&t) { "{}" } else { "{:?}" };
                 Ok(format!("println!(\"{fmt}\",{v});"))
             }

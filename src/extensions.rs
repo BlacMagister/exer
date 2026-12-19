@@ -20,6 +20,7 @@ impl Parser<'_> {
             "i64" | "bool" | "f64" | "i128" => Ok(id),
             "str" => Ok(TEXT.into()),
             "T" if self.ctx.generic && d == 0 => Ok(id),
+            "List" | "HashMap" | "HashSet" | "Shared" => self.collection_type(&id, d),
             "Option" | "Result" => {
                 self.need("<")?;
                 let a = self.type_name(d + 1)?;
@@ -65,6 +66,7 @@ impl Parser<'_> {
                 | "parallel_sum"
         ) || self.ctx.records.contains_key(&key)
             || self.ctx.enums.contains_key(&key)
+            || builtin(&id)
             || self.ctx.functions.contains_key(&id)
         {
             return Err("nama tipe tidak tersedia".into());

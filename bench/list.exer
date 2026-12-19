@@ -1,0 +1,11 @@
+fn main() {
+    mut data = List<i64>()
+    for i in 0..1000000 {
+        push(data, i % 97)
+    }
+    mut total = 0
+    for n in data {
+        total = total + n
+    }
+    print(total)
+}

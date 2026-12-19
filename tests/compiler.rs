@@ -3,6 +3,18 @@ use std::process::Command;
 fn native() {
     for (file, expected) in [
         (
+            "examples/collections.exer",
+            r#"["Kopi"]
+["Kopi", "Teh"]
+25000
+["Kopi"]
+"#,
+        ),
+        (
+            "tests/memory.exer",
+            "Some(10)\nNone\nNone\nSome([10, 11])\nSome([])\nNone\n2\nfalse\nabc\n",
+        ),
+        (
             "examples/shop.exer",
             "Kopi tersedia\nTotal = 90\nPromo\n81000000000000000000\n",
         ),
