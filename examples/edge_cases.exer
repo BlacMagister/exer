@@ -1,0 +1,19 @@
+import catalog
+import catalog
+
+fn main() {
+    val: Result<f64, str> = discount(-1.5)
+    print(match val { Ok(n) => "ok", Err(e) => e })
+    opt = None<i64>
+    print(match opt { None => 42, Some(n) => n })
+    item = choose(Item("Teh", 12.5), Item("Kopi", 20.0), true)
+    print(item.name)
+    print(choose(5, 8, false))
+    mut count: i128 = 9223372036854775808i128
+    if true {
+        count = count + 1i128
+    }
+    print(f"✓ {count}")
+    print(match Stock::Empty { Ready => true, Empty => false })
+    print(item.price / 2.0)
+}

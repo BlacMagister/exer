@@ -1,0 +1,18 @@
+import catalog
+
+fn main() {
+    item = Item("Kopi", 50.0)
+    name = item.name
+    stock = Stock::Ready
+    label = match stock { Ready => "tersedia", Empty => "habis" }
+    print(f"{name} {label}")
+    price = match discount(item.price) { Ok(p) => p, Err(msg) => 0.0 }
+    mut total = 0.0
+    for i in 0..2 {
+        total = total + price
+    }
+    print(f"Total = {total}")
+    note: Option<str> = choose(Some("Promo"), None<str>, true)
+    print(match note { Some(text) => text, None => "-" })
+    print(9000000000i128 * 9000000000i128)
+}

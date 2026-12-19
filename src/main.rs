@@ -4,7 +4,7 @@ fn run() -> Result<(), Box<dyn Error>> {
     if args.len() != 3 || !matches!(args[1].as_str(), "check" | "emit" | "run") {
         return Err("exer <check|emit|run> file.exer".into());
     }
-    let code = exer::compile(&fs::read_to_string(&args[2])?)?;
+    let code = exer::compile_file(std::path::Path::new(&args[2]))?;
     match args[1].as_str() {
         "check" => println!("OK"),
         "emit" => print!("{code}"),

@@ -2,6 +2,14 @@ use std::process::Command;
 #[test]
 fn native() {
     for (file, expected) in [
+        (
+            "examples/shop.exer",
+            "Kopi tersedia\nTotal = 90\nPromo\n81000000000000000000\n",
+        ),
+        (
+            "examples/edge_cases.exer",
+            "Harga tidak valid\n42\nTeh\n8\n✓ 9223372036854775809\nfalse\n6.25\n",
+        ),
         ("examples/scores.exer", "Lulus\nBelajar lagi\nLulus\n230\n"),
         ("tests/features.exer", "[24, 0, -2]\n1\n2\nfalse\n"),
         ("examples/demo.exer", "Halo, Exer!\n333333833333500000\n"),
